@@ -11,6 +11,7 @@
 ## 安装
 
 ```bash
-# 克隆整个 skills 仓库
 git clone https://github.com/wj100/skills.git ~/.opencode/skills
 ```
+
+或者复制这句话发给 AI：「帮我从 https://github.com/wj100/skills 安装 skills」
