@@ -7,6 +7,7 @@
 | Skill | 说明 |
 |-------|------|
 | [diff-driven-e2e-test](./diff-driven-e2e-test/) | Git Diff 驱动的浏览器 E2E 验证，通过 kimi webbridge 自动执行端到端测试 |
+| [super-code-review-cn](./super-code-review-cn/) | 多 Agent 并行代码审查，输出中文变更摘要、影响范围和分级 issue 报告 |
 
 ## 安装
 

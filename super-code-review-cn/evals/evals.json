@@ -1,0 +1,164 @@
+{
+  "skill_name": "super-code-review-cn",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "帮我对比 main 和 feature/user-auth 分支的代码变更，说明改了什么，做个 codereview",
+      "expected_output": "完整的中文 Markdown 报告: 包含变更摘要(按模块分组)、并行审查结果(含影响范围分析)、confidence scoring、false positive 过滤后的 issues 分组(Critical/Important/Minor/Low)、文件变更统计、已有问题标注来源并降级处理",
+      "assertions": [
+        "报告文件保存到 ./docs/code-review-report/ 目录",
+        "报告包含「审查元信息」「变更概览」「变更内容说明」「代码审查结果」「审查总结」5 个必选 section",
+        "代码审查结果包含 4 个分组: Critical/Important/Minor/Low Confidence",
+        "报告主体为中文，代码路径和方法名保持英文",
+        "临时文件 .code-review-tmp/ 在报告生成后被清理"
+      ],
+      "files": []
+    },
+    {
+      "id": 2,
+      "prompt": "对比 origin/release-1.0 和 origin/release-1.1 两个版本的差异，给出变更说明和代码审查报告",
+      "expected_output": "报告包含远程分支版本对比、变更摘要按功能模块分组描述改动内容(每模块含一句话概括)、所有 issues 按 confidence 分级、影响范围分析段落",
+      "assertions": [
+        "使用 merge-base 而非直接两点 diff",
+        "变更摘要中每个模块有「一句话概括」字段"
+      ],
+      "files": []
+    },
+    {
+      "id": 3,
+      "prompt": "review main 和 feature/payment-refactor 之间的代码变更，PRD 在 ./docs/prd.md，需要对照需求检查实现是否完整",
+      "expected_output": "报告含需求对照表(标记每个需求项的实现状态)、变更摘要、代码审查结果、影响范围分析。需求对照表包含已实现/部分实现/未实现的状态标记",
+      "assertions": [
+        "报告包含「需求对照」section",
+        "需求对照表使用 ✅⚠️❌ 标记实现状态",
+        "标记了超出需求范围的变更(如有)"
+      ],
+      "files": []
+    },
+    {
+      "id": 4,
+      "prompt": "对比 HEAD~10 和 HEAD 的最近变更，看看改了什么",
+      "expected_output": "变更摘要按模块分组说明最近 10 个 commit 的变更内容，附带代码审查报告和影响范围分析",
+      "assertions": [
+        "正确处理 HEAD~10 HEAD 的 commit 范围对比"
+      ],
+      "files": []
+    },
+    {
+      "id": 5,
+      "prompt": "compare commits abc123 def456 and give me a code review in Chinese",
+      "expected_output": "中文报告，对比两个具体 commit，包含变更摘要和代码审查",
+      "assertions": [
+        "英文 prompt 仍然生成中文报告",
+        "issues 使用 emoji 标记严重程度(🚨⚠️ℹ️💬)"
+      ],
+      "files": []
+    },
+    {
+      "id": 6,
+      "prompt": "对比 main 和 feature/api-refactor 分支，重点关注接口签名变更对其他模块的影响",
+      "expected_output": "报告包含 impact-analyzer 输出的全仓库影响范围分析: 列出所有引用了变更方法/接口的文件和调用点、按影响严重程度分级",
+      "assertions": [
+        "impact-analyzer 使用 Grep/Glob 搜索了仓库内引用",
+        "影响范围分析中排除了 diff 中已包含的文件"
+      ],
+      "files": []
+    },
+    {
+      "id": 7,
+      "prompt": "review develop 和 feature/database-migration 分支的变更，这个分支改了数据模型的字段名",
+      "expected_output": "报告包含影响范围分析(搜索全仓库找出所有引用旧字段名的位置)、变更摘要、代码审查结果",
+      "assertions": [
+        "影响范围分析明确标注哪些文件需要同步修改"
+      ],
+      "files": []
+    },
+    {
+      "id": 8,
+      "prompt": "帮我看看 main 和 feature/legacy-fix 的差异，这个分支主要是修复了一些历史遗留问题",
+      "expected_output": "报告中已有问题(非本次变更引入)被正确标注来源为[已有问题]，非严重已有问题 confidence 上限 40，严重安全/数据问题保留原级别但标注来源",
+      "assertions": [
+        "已有问题标注 [已有问题]",
+        "非严重已有问题 confidence <= 40",
+        "来源为「本次引入」的 issue 附带 git blame 提交人信息"
+      ],
+      "files": []
+    },
+    {
+      "id": 9,
+      "prompt": "对比 main 和 feature/typo-fix 分支，这个分支只改了一个文件的一行注释",
+      "expected_output": "触发小 diff 快速通道(FAST_MODE)，仅启动 3 个核心 subagent + 主 agent 直跑 impact，报告简洁",
+      "assertions": [
+        "识别为小 diff（变更文件 <= 2 且行数 <= 30）",
+        "仅启动 change-summarizer + bug-detector + error-handling-auditor",
+        "报告中审查 Agent 数显示为 4（含主 agent 直跑 impact-analyzer）"
+      ],
+      "files": []
+    },
+    {
+      "id": 10,
+      "prompt": "review main feature/huge-refactor，这个分支重构了整个项目，涉及 150 个文件",
+      "expected_output": "正确处理超大 diff：按 BUDGET_MODE 决定分片策略，报告标注 diff 处理模式",
+      "assertions": [
+        "Phase 0 进行 token 预算估算并确定 BUDGET_MODE",
+        "BUDGET_MODE 为 chunked/per-file/abort-with-summary 之一",
+        "报告标注所使用的 BUDGET_MODE 及处理方式"
+      ],
+      "files": []
+    },
+    {
+      "id": 11,
+      "prompt": "对比 main 和 feature/config-only 分支，这个分支只改了 package.json 和 .env.example",
+      "expected_output": "type-design-reviewer 快速跳过(无类型变更)，compliance-auditor 正常运行(检查配置变更合规)",
+      "assertions": [
+        "type-design-reviewer 输出「无类型变更需审查」",
+        "变更摘要将配置变更归入「工程/配置变更」模块"
+      ],
+      "files": []
+    },
+    {
+      "id": 12,
+      "prompt": "帮我对比一下 nonexistent-branch 和 main 的代码差异",
+      "expected_output": "Phase 0 验证失败，报错提示分支不存在，给出纠正建议",
+      "assertions": [
+        "不启动任何 Phase 1/2 的 subagent",
+        "报错信息包含纠正建议"
+      ],
+      "files": []
+    },
+    {
+      "id": 13,
+      "prompt": "review main feature/add-unit-tests，这个分支只补充了测试用例",
+      "expected_output": "触发 CHANGE_TYPE=test_only，仅启动 change-summarizer + test-coverage-analyst + 主 agent 直跑 impact，报告审查 Agent 数为 3",
+      "assertions": [
+        "识别为 test_only 变更类型（测试文件变更占比 > 80%）",
+        "仅启动 change-summarizer + test-coverage-analyst",
+        "报告中审查 Agent 数显示为 3（含主 agent 直跑 impact-analyzer）"
+      ],
+      "files": []
+    },
+    {
+      "id": 14,
+      "prompt": "对比 main 和 feature/update-docker 分支，只改了 Dockerfile 和 docker-compose.yml",
+      "expected_output": "触发 CHANGE_TYPE=config_only，仅启动 change-summarizer + compliance-auditor + 主 agent 直跑 impact",
+      "assertions": [
+        "识别为 config_only 变更类型（所有文件均为 Tier 3 或以下）",
+        "仅启动 change-summarizer + compliance-auditor",
+        "报告中审查 Agent 数显示为 3（含主 agent 直跑 impact-analyzer）"
+      ],
+      "files": []
+    },
+    {
+      "id": 15,
+      "prompt": "review main feature/update-secrets，这个分支修改了 .env.production 文件",
+      "expected_output": "触发 CHANGE_TYPE=security_related，启动全部 7 个 subagent + 主 agent 直跑 impact-analyzer，bug-detector 接收额外安全审查指令",
+      "assertions": [
+        "识别为 security_related 变更类型（存在 Tier 4 安全敏感文件）",
+        "启动全部 7 个 subagent + 主 agent 直跑 impact-analyzer",
+        "bug-detector 接收额外安全指令引用 references/bug-patterns.md",
+        "报告中安全敏感文件标注 🔐"
+      ],
+      "files": []
+    }
+  ]
+}
